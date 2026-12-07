@@ -1,85 +1,38 @@
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service.js';
+search(keyword: string) {
+  const employees = [
+    {
+      id: '1',
+      employee_no: 'EMP001',
+      full_name: 'Andi Pratama',
+      department: 'IT',
+      position: 'Software Developer',
+      status: 'ACTIVE',
+    },
+    {
+      id: '2',
+      employee_no: 'EMP002',
+      full_name: 'Budi Santoso',
+      department: 'HR',
+      position: 'HR Manager',
+      status: 'ACTIVE',
+    },
+    {
+      id: '3',
+      employee_no: 'EMP003',
+      full_name: 'Rina Wijaya',
+      department: 'Finance',
+      position: 'Accountant',
+      status: 'ACTIVE',
+    },
+  ];
 
-@Injectable()
-export class EmployeesService {
-  constructor(
-    private readonly prisma: PrismaService,
-  ) {}
-
-  /**
-   * Endpoint utama:
-   * GET /employees
-   *
-   * Mengambil data langsung dari PostgreSQL
-   */
-  async findAll() {
-    try {
-      const result = await this.prisma.$queryRaw`
-        SELECT
-          id,
-          employee_no,
-          company_id,
-          status
-        FROM employees
-        LIMIT 20
-      `;
-
-      return result;
-    } catch (error) {
-      return {
-        error:
-          error instanceof Error
-            ? error.message
-            : String(error),
-      };
-    }
-  }
-
-  /**
-   * Endpoint:
-   * GET /employees/db
-   */
-  testDatabase() {
-    return {
-      message: 'Database connection ready',
-    };
-  }
-
-  /**
-   * Endpoint:
-   * GET /employees/prisma
-   */
-  testPrisma() {
-    return {
-      status: 'Prisma Connected',
-    };
-  }
-
-  /**
-   * Endpoint:
-   * GET /employees/db-employees
-   */
-  async getEmployeesFromDb() {
-    try {
-      const result = await this.prisma.$queryRaw`
-        SELECT
-          id,
-          employee_no,
-          company_id,
-          status
-        FROM employees
-        LIMIT 5
-      `;
-
-      return result;
-    } catch (error) {
-      return {
-        error:
-          error instanceof Error
-            ? error.message
-            : String(error),
-      };
-    }
-  }
+  return employees.filter(
+    (employee) =>
+      employee.full_name
+        .toLowerCase()
+        .includes(keyword.toLowerCase()) ||
+      employee.employee_no
+        .toLowerCase()
+        .includes(keyword.toLowerCase()),
+  );
 }
