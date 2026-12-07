@@ -11,4 +11,22 @@ export class EmployeesController {
   findAll() {
     return this.employeesService.findAll();
   }
+
+  @Get('departments')
+  getDepartments() {
+    return [
+      {
+        code: 'IT',
+        name: 'Information Technology',
+      },
+      {
+        code: 'HR',
+        name: 'Human Resources',
+      },
+      {
+        code: 'FIN',
+        name: 'Finance',
+      },
+    ];
+  }
 }
