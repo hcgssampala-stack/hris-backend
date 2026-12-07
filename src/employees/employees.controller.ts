@@ -1,4 +1,13 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Patch,
+  Param,
+  Query,
+  Body,
+} from '@nestjs/common';
 import { EmployeesService } from './employees.service.js';
 
 @Controller('employees')
@@ -11,6 +20,35 @@ export class EmployeesController {
   findAll() {
     return this.employeesService.findAll();
   }
+
+  @Post()
+createEmployee(@Body() body: any) {
+  return {
+    message: 'Employee created successfully',
+    data: body,
+  };
+}
+
+@Put(':id')
+updateEmployee(
+  @Param('id') id: string,
+  @Body() body: any,
+) {
+  return {
+    message: 'Employee updated successfully',
+    id,
+    data: body,
+  };
+}
+
+@Patch(':id/deactivate')
+deactivateEmployee(@Param('id') id: string) {
+  return {
+    id,
+    status: 'INACTIVE',
+    message: 'Employee deactivated',
+  };
+}
 
   @Get('db')
   testDatabase() {
