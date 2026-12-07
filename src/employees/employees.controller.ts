@@ -52,7 +52,43 @@ export class EmployeesController {
       { code: 'SMP-MN', name: 'Sampala Mining' },
     ];
   }
-
+@Get(':id/employment')
+getEmployment(@Param('id') id: string) {
+  return {
+    id,
+    employee_no: 'EMP001',
+    company: 'PT Sampala Group',
+    department: 'IT',
+    position: 'Software Developer',
+    grade: 'G02',
+    employment_status: 'Permanent',
+    join_date: '2020-01-01',
+    work_location: 'Head Office',
+  };
+}
+@Get(':id/contact')
+getContact(@Param('id') id: string) {
+  return {
+    id,
+    email: 'andi.pratama@sampala.com',
+    mobile_phone: '081234567890',
+    emergency_contact: '081298765432',
+    address: 'Balikpapan',
+  };
+}
+@Get(':id/documents')
+getDocuments(@Param('id') id: string) {
+  return {
+    id,
+    documents: [
+      'KTP',
+      'NPWP',
+      'BPJS',
+      'KK',
+      'IJAZAH',
+    ],
+  };
+}
   @Get(':id/profile')
   getEmployeeProfile(@Param('id') id: string) {
     return {
