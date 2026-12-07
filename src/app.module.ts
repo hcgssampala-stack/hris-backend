@@ -9,6 +9,7 @@ import { CompaniesModule } from './companies/companies.module.js';
 import { DepartmentsModule } from './departments/departments.module.js';
 import { PositionsModule } from './positions/positions.module.js';
 import { GradesModule } from './grades/grades.module.js';
+import { DashboardModule } from './dashboard/dashboard.module.js';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { GradesModule } from './grades/grades.module.js';
     DepartmentsModule,
     PositionsModule,
     GradesModule,
+    DashboardModule,
   ],
   controllers: [AppController],
   providers: [AppService],

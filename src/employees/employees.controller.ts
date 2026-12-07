@@ -1,6 +1,5 @@
-import { Controller, Get, Param } from '@nestjs/common';
-import { EmployeesService } from './employees.service.js';
 import { Controller, Get, Param, Query } from '@nestjs/common';
+import { EmployeesService } from './employees.service.js';
 
 @Controller('employees')
 export class EmployeesController {
@@ -21,6 +20,11 @@ export class EmployeesController {
   @Get('prisma')
   testPrisma() {
     return this.employeesService.testPrisma();
+  }
+
+  @Get('search')
+  search(@Query('q') q: string) {
+    return this.employeesService.search(q ?? '');
   }
 
   @Get('departments')
@@ -67,10 +71,7 @@ export class EmployeesController {
       },
     };
   }
-@Get('search')
-search(@Query('q') q: string) {
-  return this.employeesService.search(q ?? '');
-}
+
   @Get(':id')
   getEmployee(@Param('id') id: string) {
     return {
