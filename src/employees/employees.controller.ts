@@ -12,6 +12,11 @@ export class EmployeesController {
     return this.employeesService.findAll();
   }
 
+  @Get('db')
+testDatabase() {
+  return this.employeesService.testDatabase();
+}
+
   @Get('departments')
   getDepartments() {
     return [

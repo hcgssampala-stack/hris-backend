@@ -4,6 +4,16 @@ import { Injectable } from '@nestjs/common';
 export class EmployeesService {
   findAll() {
     return [
+      // data employee mock
+    ];
+  }
+
+  testDatabase() {
+    return {
+      message: 'Database connection ready',
+    };
+  }
+}
       {
         id: '1',
         employee_no: 'EMP001',
