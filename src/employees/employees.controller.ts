@@ -13,33 +13,67 @@ export class EmployeesController {
   }
 
   @Get('db')
-testDatabase() {
-  return this.employeesService.testDatabase();
-}
+  testDatabase() {
+    return this.employeesService.testDatabase();
+  }
+
+  @Get('prisma')
+  testPrisma() {
+    return this.employeesService.testPrisma();
+  }
+
+  @Get('db-employees')
+  async getEmployeesFromDb() {
+    return this.employeesService.getEmployeesFromDb();
+  }
 
   @Get('departments')
   getDepartments() {
     return [
-      { code: 'IT', name: 'Information Technology' },
-      { code: 'HR', name: 'Human Resources' },
-      { code: 'FIN', name: 'Finance' },
+      {
+        code: 'IT',
+        name: 'Information Technology',
+      },
+      {
+        code: 'HR',
+        name: 'Human Resources',
+      },
+      {
+        code: 'FIN',
+        name: 'Finance',
+      },
     ];
   }
 
   @Get('positions')
   getPositions() {
     return [
-      { code: 'DEV', name: 'Software Developer' },
-      { code: 'HRM', name: 'HR Manager' },
-      { code: 'ACC', name: 'Accountant' },
+      {
+        code: 'DEV',
+        name: 'Software Developer',
+      },
+      {
+        code: 'HRM',
+        name: 'HR Manager',
+      },
+      {
+        code: 'ACC',
+        name: 'Accountant',
+      },
     ];
   }
 
   @Get('companies')
   getCompanies() {
     return [
-      { code: 'SMP', name: 'PT Sampala Group' },
-      { code: 'SMP-MN', name: 'Sampala Mining' },
+      {
+        code: 'SMP',
+        name: 'PT Sampala Group',
+      },
+      {
+        code: 'SMP-MN',
+        name: 'Sampala Mining',
+      },
     ];
   }
 
