@@ -22,10 +22,12 @@ export class EmployeesController {
   }
 
   @Post()
-createEmployee(@Body() body: any) {
+createEmployee(
+  @Body() createEmployeeDto: CreateEmployeeDto,
+) {
   return {
     message: 'Employee created successfully',
-    data: body,
+    data: createEmployeeDto,
   };
 }
 
