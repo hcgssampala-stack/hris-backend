@@ -10,6 +10,7 @@ import { DepartmentsModule } from './departments/departments.module.js';
 import { PositionsModule } from './positions/positions.module.js';
 import { GradesModule } from './grades/grades.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { DashboardModule } from './dashboard/dashboard.module.js';
     PositionsModule,
     GradesModule,
     DashboardModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

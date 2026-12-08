@@ -9,6 +9,7 @@ import {
   Body,
 } from '@nestjs/common';
 import { EmployeesService } from './employees.service.js';
+import { CreateEmployeeDto } from './dto/create-employee.dto.js';
 
 @Controller('employees')
 export class EmployeesController {
