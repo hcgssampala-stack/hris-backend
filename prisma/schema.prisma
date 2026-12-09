@@ -11,6 +11,73 @@ datasource db {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model annual_training_plan_item_sources {
+  id                         String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id                 String                     @db.Uuid
+  plan_item_id               String                     @db.Uuid
+  source_type                String
+  source_ref_id              String                     @db.Uuid
+  created_at                 DateTime                   @default(now()) @db.Timestamptz(6)
+  annual_training_plan_items annual_training_plan_items @relation(fields: [plan_item_id, company_id], references: [id, company_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([id, company_id])
+  @@unique([plan_item_id, source_type, source_ref_id])
+  @@index([plan_item_id], map: "annual_training_plan_item_sources_item_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model annual_training_plan_items {
+  id                                String                              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id                        String                              @db.Uuid
+  plan_id                           String                              @db.Uuid
+  learning_item_id                  String?                             @db.Uuid
+  curriculum_id                     String?                             @db.Uuid
+  title                             String?
+  department_id                     String                              @db.Uuid
+  target_participants               Int
+  planned_quarter                   Int                                 @default(1)
+  estimated_cost                    Decimal?                            @db.Decimal(14, 2)
+  actual_cost                       Decimal?                            @db.Decimal(14, 2)
+  priority                          String                              @default("medium")
+  status                            String                              @default("planned")
+  created_at                        DateTime                            @default(now()) @db.Timestamptz(6)
+  annual_training_plan_item_sources annual_training_plan_item_sources[]
+  annual_training_plans             annual_training_plans               @relation(fields: [plan_id, company_id], references: [id, company_id], onDelete: Cascade, onUpdate: NoAction)
+  learning_items                    learning_items?                     @relation(fields: [learning_item_id, company_id], references: [id, company_id], onDelete: NoAction, onUpdate: NoAction)
+  curricula                         curricula?                          @relation(fields: [curriculum_id, company_id], references: [id, company_id], onDelete: NoAction, onUpdate: NoAction)
+  departments                       departments                         @relation(fields: [department_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([id, company_id])
+  @@index([plan_id], map: "annual_training_plan_items_plan_idx")
+  @@index([department_id], map: "annual_training_plan_items_dept_idx")
+  @@index([learning_item_id], map: "annual_training_plan_items_item_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This table contains a partial index which requires additional setup for migrations. Visit https://pris.ly/d/partial-indexes for more info.
+model annual_training_plans {
+  id                         String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id                 String                       @db.Uuid
+  year                       Int
+  status                     String                       @default("draft")
+  submitted_by               String?                      @db.Uuid
+  submitted_at               DateTime?                    @db.Timestamptz(6)
+  approval_request_id        String?                      @db.Uuid
+  approved_at                DateTime?                    @db.Timestamptz(6)
+  reopen_reason              String?
+  note                       String?
+  created_at                 DateTime                     @default(now()) @db.Timestamptz(6)
+  annual_training_plan_items annual_training_plan_items[]
+  companies                  companies                    @relation(fields: [company_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employees                  employees?                   @relation(fields: [submitted_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([id, company_id])
+}
+
 model approval_chains {
   id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   company_id      String       @db.Uuid
@@ -209,8 +276,7 @@ model candidate_mcu_results {
   created_at             DateTime               @default(now()) @db.Timestamptz(6)
   recruitment_candidates recruitment_candidates @relation(fields: [candidate_id, company_id], references: [id, company_id], onUpdate: NoAction)
 
-@@unique([candidate_id, company_id])
-
+  @@unique([candidate_id, company_id])
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -222,8 +288,7 @@ model candidate_offer_salaries {
   created_at       DateTime         @default(now()) @db.Timestamptz(6)
   candidate_offers candidate_offers @relation(fields: [offer_id, company_id], references: [id, company_id], onUpdate: NoAction)
 
-@@unique([offer_id, company_id])
-
+  @@unique([offer_id, company_id])
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -249,6 +314,7 @@ model companies {
   code                             String                             @unique
   name                             String
   created_at                       DateTime                           @default(now()) @db.Timestamptz(6)
+  annual_training_plans            annual_training_plans[]
   approval_chains                  approval_chains[]
   approval_requests                approval_requests[]
   attendance_corrections           attendance_corrections[]
@@ -306,6 +372,8 @@ model companies {
   salary_components                salary_components[]
   shifts                           shifts[]
   slot_code_counters               slot_code_counters?
+  tna_cycles                       tna_cycles[]
+  training_requests                training_requests[]
   user_roles                       user_roles[]
 }
 
@@ -323,6 +391,7 @@ model competencies {
   learning_item_competencies       learning_item_competencies[]
   performance_form_competencies    performance_form_competencies[]
   position_competency_requirements position_competency_requirements[]
+  tna_results                      tna_results[]
 
   @@unique([company_id, code])
   @@unique([id, company_id])
@@ -332,15 +401,17 @@ model competencies {
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model competency_levels {
-  company_id                       String                             @db.Uuid
-  code                             String
-  name                             String
-  sort_order                       Int
-  min_score                        Decimal                            @db.Decimal(3, 1)
-  max_score                        Decimal                            @db.Decimal(3, 1)
-  companies                        companies                          @relation(fields: [company_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  learning_item_competencies       learning_item_competencies[]
-  position_competency_requirements position_competency_requirements[]
+  company_id                                                     String                             @db.Uuid
+  code                                                           String
+  name                                                           String
+  sort_order                                                     Int
+  min_score                                                      Decimal                            @db.Decimal(3, 1)
+  max_score                                                      Decimal                            @db.Decimal(3, 1)
+  companies                                                      companies                          @relation(fields: [company_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  learning_item_competencies                                     learning_item_competencies[]
+  position_competency_requirements                               position_competency_requirements[]
+  tna_results_tna_results_required_level_codeTocompetency_levels tna_results[]                      @relation("tna_results_required_level_codeTocompetency_levels")
+  tna_results_tna_results_current_level_codeTocompetency_levels  tna_results[]                      @relation("tna_results_current_level_codeTocompetency_levels")
 
   @@id([company_id, code])
   @@unique([company_id, sort_order], map: "competency_levels_company_sort_uq")
@@ -388,17 +459,18 @@ model cost_centers {
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model curricula {
-  id                       String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  company_id               String                     @db.Uuid
-  code                     String
-  name                     String
-  is_mandatory             Boolean                    @default(false)
-  recert_months            Int?
-  description              String?
-  is_active                Boolean                    @default(true)
-  companies                companies                  @relation(fields: [company_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  curriculum_items         curriculum_items[]
-  position_training_matrix position_training_matrix[]
+  id                         String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id                 String                       @db.Uuid
+  code                       String
+  name                       String
+  is_mandatory               Boolean                      @default(false)
+  recert_months              Int?
+  description                String?
+  is_active                  Boolean                      @default(true)
+  companies                  companies                    @relation(fields: [company_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  curriculum_items           curriculum_items[]
+  position_training_matrix   position_training_matrix[]
+  annual_training_plan_items annual_training_plan_items[]
 
   @@unique([company_id, code])
   @@unique([id, company_id])
@@ -488,6 +560,8 @@ model departments {
   other_departments          departments[]                @relation("departmentsTodepartments")
   library_audiences          library_audiences[]
   manpower_requests          manpower_requests[]
+  training_requests          training_requests[]
+  annual_training_plan_items annual_training_plan_items[]
   performance_forms          performance_forms[]
   position_slots             position_slots[]
   positions                  positions[]
@@ -611,24 +685,26 @@ model employee_dependents {
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model employee_documents {
-  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  employee_id   String    @db.Uuid
-  doc_type      String
-  title         String?
-  issuer        String?
-  notes         String?
-  issue_date    DateTime? @db.Date
-  expiry_date   DateTime? @db.Date
-  storage_key   String    @unique
-  original_name String
-  mime_type     String
-  size_bytes    BigInt
-  sha256        String
-  is_current    Boolean   @default(false)
-  uploaded_by   String?   @db.Uuid
-  created_at    DateTime  @default(now()) @db.Timestamptz(6)
-  deleted_at    DateTime? @db.Timestamptz(6)
-  employees     employees @relation(fields: [employee_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id               String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employee_id      String          @db.Uuid
+  doc_type         String
+  learning_item_id String?         @db.Uuid
+  title            String?
+  issuer           String?
+  notes            String?
+  issue_date       DateTime?       @db.Date
+  expiry_date      DateTime?       @db.Date
+  storage_key      String          @unique
+  original_name    String
+  mime_type        String
+  size_bytes       BigInt
+  sha256           String
+  is_current       Boolean         @default(false)
+  uploaded_by      String?         @db.Uuid
+  created_at       DateTime        @default(now()) @db.Timestamptz(6)
+  deleted_at       DateTime?       @db.Timestamptz(6)
+  employees        employees       @relation(fields: [employee_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  learning_items   learning_items? @relation(fields: [learning_item_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -708,19 +784,7 @@ model employee_sensitive {
   employees          employees @relation(fields: [employee_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
-/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
-/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
-model employee_statuses {
-  code       String      @id
-  label      String
-  sort_order Int
-  employees  employees[]
-}
-
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
-/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
-/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
-POST {
+model employees {
   id                                                                            String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   company_id                                                                    String                          @db.Uuid
   employee_no                                                                   String
@@ -774,9 +838,22 @@ POST {
   recruitment_stage_records                                                     recruitment_stage_records[]
   roster_days                                                                   roster_days[]
   users_employees                                                               users_employees?
+  tna_results                                                                   tna_results[]
+  training_requests_training_requests_requested_byToemployees                   training_requests[]             @relation("training_requests_requested_byToemployees")
+  training_requests_training_requests_decided_byToemployees                     training_requests[]             @relation("training_requests_decided_byToemployees")
+  annual_training_plans                                                         annual_training_plans[]
 
   @@unique([company_id, employee_no])
   @@index([company_id], map: "employees_company_idx")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model employee_statuses {
+  code       String      @id
+  label      String
+  sort_order Int
+  employees  employees[]
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -984,6 +1061,10 @@ model learning_items {
   library_items              library_items[]
   position_training_matrix   position_training_matrix[]
   program_items              program_items[]
+  tna_results                tna_results[]
+  training_requests          training_requests[]
+  annual_training_plan_items annual_training_plan_items[]
+  employee_documents         employee_documents[]
 
   @@unique([company_id, code])
   @@unique([id, company_id])
@@ -1433,8 +1514,7 @@ model performance_completion_snapshots {
   performance_cycles performance_cycles @relation(fields: [cycle_id, company_id], references: [id, company_id], onDelete: Cascade, onUpdate: NoAction)
   performance_forms  performance_forms  @relation(fields: [form_id, company_id], references: [id, company_id], onDelete: Cascade, onUpdate: NoAction)
 
-@@unique([form_id, company_id])
-
+  @@unique([form_id, company_id])
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -1474,6 +1554,7 @@ model performance_cycles {
   department_scorecard_items       department_scorecard_items[]
   performance_completion_snapshots performance_completion_snapshots[]
   performance_cycle_stages         performance_cycle_stages[]
+  tna_cycles                       tna_cycles[]
   companies                        companies                          @relation(fields: [company_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   performance_forms                performance_forms[]
 
@@ -1544,8 +1625,7 @@ model performance_form_potential {
   performance_forms performance_forms @relation(fields: [form_id, company_id], references: [id, company_id], onDelete: Cascade, onUpdate: NoAction)
   employees         employees?        @relation(fields: [updated_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-@@unique([form_id, company_id])
-
+  @@unique([form_id, company_id])
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -1786,6 +1866,7 @@ model positions {
   job_grade_id                     String?                            @db.Uuid
   employment_history               employment_history[]
   manpower_requests                manpower_requests[]
+  tna_results                      tna_results[]
   performance_forms                performance_forms[]
   position_competency_requirements position_competency_requirements[]
   position_kpi_templates           position_kpi_templates[]
@@ -2097,6 +2178,86 @@ model slot_code_counters {
 }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model tna_cycles {
+  id                   String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id           String              @db.Uuid
+  year                 Int
+  performance_cycle_id String?             @db.Uuid
+  status               String              @default("draft")
+  closed_at            DateTime?           @db.Timestamptz(6)
+  created_at           DateTime            @default(now()) @db.Timestamptz(6)
+  tna_results          tna_results[]
+  companies            companies           @relation(fields: [company_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  performance_cycles   performance_cycles? @relation(fields: [performance_cycle_id, company_id], references: [id, company_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([company_id, year])
+  @@unique([id, company_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model tna_results {
+  id                                                                   String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id                                                           String             @db.Uuid
+  tna_cycle_id                                                         String             @db.Uuid
+  employee_id                                                          String             @db.Uuid
+  position_id                                                          String             @db.Uuid
+  competency_id                                                        String             @db.Uuid
+  required_level_code                                                  String
+  current_level_code                                                   String?
+  current_score                                                        Decimal?           @db.Decimal(3, 1)
+  has_gap                                                              Boolean
+  recommended_learning_item_id                                         String?            @db.Uuid
+  note                                                                 String?
+  is_overridden                                                        Boolean            @default(false)
+  tna_cycles                                                           tna_cycles         @relation(fields: [tna_cycle_id, company_id], references: [id, company_id], onDelete: Cascade, onUpdate: NoAction)
+  employees                                                            employees          @relation(fields: [employee_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  positions                                                            positions          @relation(fields: [position_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  competencies                                                         competencies       @relation(fields: [competency_id, company_id], references: [id, company_id], onDelete: NoAction, onUpdate: NoAction)
+  competency_levels_tna_results_required_level_codeTocompetency_levels competency_levels  @relation("tna_results_required_level_codeTocompetency_levels", fields: [company_id, required_level_code], references: [company_id, code], onDelete: NoAction, onUpdate: NoAction)
+  competency_levels_tna_results_current_level_codeTocompetency_levels  competency_levels? @relation("tna_results_current_level_codeTocompetency_levels", fields: [company_id, current_level_code], references: [company_id, code], onDelete: NoAction, onUpdate: NoAction)
+  learning_items                                                       learning_items?    @relation(fields: [recommended_learning_item_id, company_id], references: [id, company_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tna_cycle_id, employee_id, competency_id])
+  @@index([employee_id], map: "tna_results_employee_idx")
+  @@index([recommended_learning_item_id], map: "tna_results_item_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model training_requests {
+  id                                                  String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  company_id                                          String          @db.Uuid
+  year                                                Int
+  department_id                                       String          @db.Uuid
+  requested_by                                        String          @db.Uuid
+  learning_item_id                                    String?         @db.Uuid
+  title                                               String?
+  reason                                              String?
+  target_track                                        String
+  target_participants                                 Int
+  estimated_cost                                      Decimal?        @db.Decimal(14, 2)
+  status                                              String          @default("submitted")
+  decided_by                                          String?         @db.Uuid
+  decided_at                                          DateTime?       @db.Timestamptz(6)
+  decision_note                                       String?
+  created_at                                          DateTime        @default(now()) @db.Timestamptz(6)
+  companies                                           companies       @relation(fields: [company_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  departments                                         departments     @relation(fields: [department_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  learning_items                                      learning_items? @relation(fields: [learning_item_id, company_id], references: [id, company_id], onDelete: NoAction, onUpdate: NoAction)
+  employees_training_requests_requested_byToemployees employees       @relation("training_requests_requested_byToemployees", fields: [requested_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employees_training_requests_decided_byToemployees   employees?      @relation("training_requests_decided_byToemployees", fields: [decided_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([id, company_id])
+  @@index([department_id], map: "training_requests_department_idx")
+  @@index([learning_item_id], map: "training_requests_item_idx")
+}
+
 model user_roles {
   user_id    String    @db.Uuid
   role_id    String    @db.Uuid
