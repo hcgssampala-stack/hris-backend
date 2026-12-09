@@ -1,18 +1,12 @@
-import { Injectable } from '@nestjs/common';
+login() {
+  const payload = {
+    sub: 1,
+    username: 'hr.admin',
+    role: 'HR Admin',
+  };
 
-@Injectable()
-export class AuthService {
-  login() {
-    return {
-      access_token: 'sample-jwt-token',
-      token_type: 'Bearer',
-    };
-  }
-
-  profile() {
-    return {
-      username: 'hr.admin',
-      role: 'HR Admin',
-    };
-  }
+  return {
+    access_token:
+      this.jwtService.sign(payload),
+  };
 }
