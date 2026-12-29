@@ -4,6 +4,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 
 import { PrismaModule } from './prisma/prisma.module.js';
+import { OrgChartModule } from './org-chart/org-chart.module.js';
 import { EmployeesModule } from './employees/employees.module.js';
 import { CompaniesModule } from './companies/companies.module.js';
 import { DepartmentsModule } from './departments/departments.module.js';
@@ -15,6 +16,7 @@ import { AuthModule } from './auth/auth.module.js';
 @Module({
   imports: [
     PrismaModule,
+    OrgChartModule,
     EmployeesModule,
     CompaniesModule,
     DepartmentsModule,

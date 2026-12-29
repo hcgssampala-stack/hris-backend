@@ -1811,6 +1811,7 @@ model position_slots {
   department_id          String?                  @db.Uuid
   location_id            String?                  @db.Uuid
   parent_slot_id         String?                  @db.Uuid
+  dotted_parent_slot_id  String?                  @db.Uuid
   target_fte             Decimal                  @default(1) @db.Decimal(4, 2)
   is_controlled          Boolean                  @default(true)
   allow_multiple         Boolean                  @default(false)
@@ -1827,11 +1828,31 @@ model position_slots {
   locations              locations?               @relation(fields: [location_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   position_slots         position_slots?          @relation("position_slotsToposition_slots", fields: [parent_slot_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   other_position_slots   position_slots[]         @relation("position_slotsToposition_slots")
+  dotted_parent_slot     position_slots?          @relation("position_slotsDottedToposition_slots", fields: [dotted_parent_slot_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  dotted_report_slots    position_slots[]         @relation("position_slotsDottedToposition_slots")
   positions              positions                @relation(fields: [position_id], references: [id], onUpdate: NoAction)
+  extra_parents          position_slot_extra_parents[] @relation("position_slot_extra_parents_slot")
+  extra_children         position_slot_extra_parents[] @relation("position_slot_extra_parents_parent")
 
   @@unique([id, company_id])
   @@index([company_id, position_id], map: "position_slots_company_position_idx")
   @@index([parent_slot_id], map: "position_slots_parent_idx")
+  @@index([dotted_parent_slot_id], map: "position_slots_dotted_parent_idx")
+}
+
+/// Org chart module (feature/org-chart): second (and further) reporting line for a slot that
+/// has more than one boss in the chart, e.g. a shared box like "Environment Officer" reporting
+/// to several supervisors. The slot's main line of command stays in position_slots.parent_slot_id;
+/// rows here are additional parents shown on the chart only, not used for RLS or approval routing.
+model position_slot_extra_parents {
+  slot_id        String         @db.Uuid
+  parent_slot_id String         @db.Uuid
+  created_at     DateTime       @default(now()) @db.Timestamptz(6)
+  slot           position_slots @relation("position_slot_extra_parents_slot", fields: [slot_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  parent_slot    position_slots @relation("position_slot_extra_parents_parent", fields: [parent_slot_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([slot_id, parent_slot_id])
+  @@index([parent_slot_id], map: "position_slot_extra_parents_parent_idx")
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
